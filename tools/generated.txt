@@ -32,4 +32,5 @@ lab/index.html
 lab/reference/index.html
 lab/research/index.html
 ma-channel.html
+notion-reader.html
 notion/index.html

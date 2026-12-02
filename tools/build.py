@@ -1308,6 +1308,61 @@ class Site:
            flow="\n".join(flow), book=self.illust(cur, "book", "book-illust", m="book"))
         self.page(cur, "Notion", body)
 
+    def build_notion_reader(self):
+        cur = "notion-reader.html"
+        self.claim(cur)
+        no = 1
+        paragraphs = "\n".join("            <p>%s</p>" % esc(p) for p in self.chapter_paragraphs(no))
+        self.pages[cur] = """<!DOCTYPE html>
+{mark}
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>{heading} | MA Notion | {name}</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="css/style.css?v={common_css}">
+<link rel="stylesheet" href="css/notion-reader.css?v={reader_css}">
+<script src="js/notion-reader.js?v={reader_js}" defer></script>
+</head>
+<body class="notion-reader">
+  <main class="reader" aria-labelledby="chapter-heading">
+    <header class="reader-head">
+      <div>
+        <a href="notion/#ch{no}">MA Notion</a>
+        <h1 id="chapter-heading">{heading}</h1>
+      </div>
+      <span id="reader-position" role="status" aria-label="ページ位置"></span>
+    </header>
+    <div class="reader-area">
+      <div class="reader-window" role="region" aria-label="章の本文" tabindex="0">
+        <div class="reader-track">
+          <article class="reader-text">
+{paragraphs}
+          </article>
+          <div class="reader-stops" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <nav class="reader-nav" aria-label="ページめくり" hidden>
+      <button type="button" id="reader-next">← 次へ</button>
+      <label class="reader-size">文字サイズ
+        <select id="reader-size">
+          <option value="small">小</option>
+          <option value="standard" selected>標準</option>
+          <option value="large">大</option>
+        </select>
+      </label>
+      <button type="button" id="reader-prev">前へ →</button>
+    </nav>
+  </main>
+</body>
+</html>
+""".format(mark=MARK, heading=esc(self.ch_label(no)), name=esc(self.site["name"]),
+           no=no, paragraphs=paragraphs, common_css=self.asset_version("css/style.css"),
+           reader_css=self.asset_version("css/notion-reader.css"), reader_js=self.asset_version("js/notion-reader.js"))
+
     # ---------- Lab（試作） ----------
 
     def ch_label(self, no):
@@ -1317,8 +1372,8 @@ class Site:
                 return c["heading"]
         return "%d." % no
 
-    def chapter_text(self, no):
-        """MA Notion の章の本文を一つの文字列に（引用の一節がそこにあるかを確かめる用）。"""
+    def chapter_paragraphs(self, no):
+        """MA Notion の本文と文字枠の行を原稿の順に返す。"""
         for c in self.manifesto["chapters"]:
             if c["no"] == no:
                 text = []
@@ -1327,8 +1382,12 @@ class Site:
                         text.append(p)
                     elif isinstance(p, dict) and isinstance(p.get("box"), list):
                         text.extend(line for line in p["box"] if isinstance(line, str))
-                return "\n".join(text)
-        return ""
+                return text
+        return []
+
+    def chapter_text(self, no):
+        """引用の照合用に章の本文を一つの文字列にする。"""
+        return "\n".join(self.chapter_paragraphs(no))
 
     def lab_term(self, key):
         return [t for t in self.lab["terms"] if t["key"] == key][0]
@@ -2237,6 +2296,7 @@ class Site:
     def build(self):
         self.build_home()
         self.build_notion()
+        self.build_notion_reader()
         self.build_lab()
         self.build_channel()
         self.build_programs()
