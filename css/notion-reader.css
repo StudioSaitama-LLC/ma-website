@@ -37,6 +37,28 @@ body.notion-reader {
 }
 
 .reader h1 { font-size: 1.125rem; }
+.reader-orientation {
+  display: flex;
+  margin-inline-start: auto;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.reader-orientation span {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.reader-orientation input:checked + span {
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 700;
+}
+.reader-orientation input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
 .reader-size { display: flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; }
 .reader-size select {
   min-height: 2.75rem;
@@ -100,7 +122,17 @@ body.notion-reader {
   width: max-content;
 }
 
-/* 本文は段落のまま続けて組み、整数行ごとの境目にめくり位置を重ねる。 */
+.reader[data-orientation="horizontal"] .reader-window { direction: ltr; }
+.reader[data-orientation="horizontal"] .reader-text {
+  writing-mode: horizontal-tb;
+  width: var(--page-width);
+  column-count: 1;
+  column-gap: 0;
+  column-fill: auto;
+}
+.reader[data-orientation="horizontal"] .reader-nav { flex-direction: row-reverse; }
+
+/* 本文は段落のまま続けて組み、ページの境目にめくり位置を重ねる。 */
 .reader-stops {
   position: absolute;
   inset: 0;
@@ -127,4 +159,4 @@ body.notion-reader {
   cursor: pointer;
 }
 .reader-nav button:disabled { color: var(--muted); cursor: default; }
-#reader-position { font-variant-numeric: tabular-nums; }
+#reader-position { font-variant-numeric: tabular-nums; white-space: nowrap; }

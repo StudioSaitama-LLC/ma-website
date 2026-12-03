@@ -5,6 +5,8 @@
   const track = reader.querySelector(".reader-track");
   const article = reader.querySelector(".reader-text");
   const stops = reader.querySelector(".reader-stops");
+  const orientation = reader.querySelector(".reader-orientation");
+  const horizontal = orientation.querySelector('[value="horizontal"]');
   const size = document.getElementById("reader-size");
   const next = document.getElementById("reader-next");
   const prev = document.getElementById("reader-prev");
@@ -33,11 +35,14 @@
     if (saved && Array.from(size.options).some(option => option.value === saved.size)) {
       size.value = saved.size;
     }
+    if (saved && saved.orientation === "horizontal") horizontal.checked = true;
   } catch { /* 保存できない端末でも読める。 */ }
 
   function save() {
     try {
-      localStorage.setItem(bookmarkKey, JSON.stringify({ offset, size: size.value }));
+      localStorage.setItem(bookmarkKey, JSON.stringify({
+        offset, size: size.value, orientation: reader.dataset.orientation
+      }));
     } catch { /* 保存できない端末では、この画面の中だけで位置を保つ。 */ }
   }
 
@@ -47,7 +52,9 @@
     range.setStart(p.node, index - p.start);
     range.setEnd(p.node, index - p.start + 1);
     const glyph = range.getBoundingClientRect();
-    const distance = article.getBoundingClientRect().right - (glyph.left + glyph.right) / 2;
+    const bounds = article.getBoundingClientRect();
+    const center = (glyph.left + glyph.right) / 2;
+    const distance = horizontal.checked ? center - bounds.left : bounds.right - center;
     return Math.max(0, Math.min(count - 1, Math.floor(distance / width)));
   }
 
@@ -76,44 +83,59 @@
     save();
   }
 
+  function scrollToPage(target) {
+    viewport.scrollLeft = (horizontal.checked ? target : -target) * width;
+  }
+
   function layout() {
     reader.dataset.size = size.value;
-    // 右から左への組み。ページ幅を行送りの倍数にして、左端に半行出るのを防ぐ。
+    reader.dataset.orientation = horizontal.checked ? "horizontal" : "vertical";
+    next.textContent = horizontal.checked ? "次へ →" : "← 次へ";
+    prev.textContent = horizontal.checked ? "← 前へ" : "前へ →";
+    if (!area.clientWidth || !area.clientHeight) return;
+    // 縦組みは行送りの倍数、横組みは画面に収まる一段をページ幅にする。
     const line = parseFloat(getComputedStyle(article).lineHeight);
-    width = Math.max(1, Math.floor(area.clientWidth / line)) * line;
+    width = horizontal.checked ? area.clientWidth
+      : Math.max(1, Math.floor(area.clientWidth / line)) * line;
     viewport.style.width = width + "px";
-    count = Math.max(1, Math.ceil((article.getBoundingClientRect().width - 0.5) / width));
-    track.style.width = width * count + "px";
     track.style.setProperty("--page-width", width + "px");
+    const textWidth = horizontal.checked ? article.scrollWidth : article.getBoundingClientRect().width;
+    count = Math.max(1, Math.ceil((textWidth - 0.5) / width));
+    track.style.width = width * count + "px";
     stops.replaceChildren(...Array.from({ length: count }, () => document.createElement("span")));
     display(pageOf(offset));
-    viewport.scrollLeft = -page * width;
+    scrollToPage(page);
   }
 
   function turn(delta) {
     const target = Math.max(0, Math.min(count - 1, page + delta));
-    viewport.scrollLeft = -target * width;
+    scrollToPage(target);
     recordPage(target);
   }
 
   reader.classList.add("is-paged");
   reader.querySelector(".reader-nav").hidden = false;
+  orientation.hidden = false;
   layout();
 
   viewport.addEventListener("scroll", () => {
-    recordPage(Math.max(0, Math.min(count - 1, Math.round(-viewport.scrollLeft / width))));
+    const distance = horizontal.checked ? viewport.scrollLeft : -viewport.scrollLeft;
+    recordPage(Math.max(0, Math.min(count - 1, Math.round(distance / width))));
   }, { passive: true });
   next.addEventListener("click", () => turn(1));
   prev.addEventListener("click", () => turn(-1));
   document.addEventListener("keydown", event => {
-    if (event.target === size || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target === size || orientation.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    turn(event.key === "ArrowLeft" ? 1 : -1);
+    const forwardKey = horizontal.checked ? "ArrowRight" : "ArrowLeft";
+    turn(event.key === forwardKey ? 1 : -1);
   });
-  size.addEventListener("change", () => {
+  function changeLayout() {
     layout();
     save();
-  });
+  }
+  orientation.addEventListener("change", changeLayout);
+  size.addEventListener("change", changeLayout);
   new ResizeObserver(layout).observe(area);
 })();

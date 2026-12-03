@@ -1333,6 +1333,10 @@ class Site:
         <a href="notion/#ch{no}">MA Notion</a>
         <h1 id="chapter-heading">{heading}</h1>
       </div>
+      <div class="reader-orientation" role="radiogroup" aria-label="文字の向き" hidden>
+        <label><input class="visually-hidden" type="radio" name="orientation" value="vertical" aria-label="縦書き" checked><span>縦</span></label>
+        <label><input class="visually-hidden" type="radio" name="orientation" value="horizontal" aria-label="横書き"><span>横</span></label>
+      </div>
       <span id="reader-position" role="status" aria-label="ページ位置"></span>
     </header>
     <div class="reader-area">
