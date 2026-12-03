@@ -15,6 +15,7 @@
   const next = document.getElementById("reader-next");
   const prev = document.getElementById("reader-prev");
   const position = document.getElementById("reader-position");
+  const total = document.getElementById("reader-total");
   const bookmarkKey = "ma-notion-reader:chapter-1";
 
   // しおりはページ番号ではなく、章の先頭からの文字位置で持つ。
@@ -76,10 +77,11 @@
 
   function display(target) {
     page = target;
-    position.textContent = (page + 1) + " / " + count;
+    position.textContent = page < firstTextPage
+      ? (front[page].getAttribute("aria-label") || front[page].querySelector("h2").textContent) + "。"
+      : chapterTitle + "、" + (page + 1) + "ページ。";
     prev.disabled = page === 0;
     next.disabled = page === count - 1;
-    heading.textContent = page < firstTextPage ? "試し読み" : chapterTitle;
     front.forEach((sheet, i) => { sheet.inert = i !== page; });
     article.inert = page < firstTextPage;
   }
@@ -112,7 +114,15 @@
     const textWidth = horizontal.checked ? article.scrollWidth : article.getBoundingClientRect().width;
     count = firstTextPage + Math.max(1, Math.ceil((textWidth - 0.5) / width));
     track.style.width = width * count + "px";
-    stops.replaceChildren(...Array.from({ length: count }, () => document.createElement("span")));
+    stops.replaceChildren(...Array.from({ length: count }, (_, index) => {
+      const sheet = document.createElement("span");
+      if (index >= firstTextPage) {
+        sheet.dataset.chapter = chapterTitle;
+        sheet.dataset.folio = index + 1;
+      }
+      return sheet;
+    }));
+    total.textContent = "全" + count + "ページ";
     display(page < firstTextPage ? page : pageOf(offset));
     scrollToPage(page);
   }
@@ -124,6 +134,7 @@
   }
 
   reader.classList.add("is-paged");
+  heading.classList.add("visually-hidden");
   reader.querySelector(".reader-nav").hidden = false;
   orientation.hidden = false;
   layout();

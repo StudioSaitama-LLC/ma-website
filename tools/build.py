@@ -1333,17 +1333,13 @@ class Site:
 <script src="js/notion-reader.js?v={reader_js}" defer></script>
 </head>
 <body class="notion-reader">
-  <main class="reader" aria-labelledby="chapter-heading">
+  <main class="reader" aria-label="MA Notion 試し読み">
     <header class="reader-head">
-      <div>
-        <a href="notion/#ch{no}">MA Notion</a>
-        <h1 id="chapter-heading">{heading}</h1>
-      </div>
+      <a href="notion/#ch{no}">MA Notion</a>
       <div class="reader-orientation" role="radiogroup" aria-label="文字の向き" hidden>
         <label><input class="visually-hidden" type="radio" name="orientation" value="vertical" aria-label="縦書き" checked><span>縦</span></label>
         <label><input class="visually-hidden" type="radio" name="orientation" value="horizontal" aria-label="横書き"><span>横</span></label>
       </div>
-      <span id="reader-position" role="status" aria-label="ページ位置"></span>
     </header>
     <div class="reader-area">
       <div class="reader-window" role="region" aria-label="試し読み" tabindex="0">
@@ -1365,6 +1361,7 @@ class Site:
             </div>
           </nav>
           <article class="reader-text" id="reader-ch{no}">
+            <h1 id="chapter-heading">{heading}</h1>
 {paragraphs}
           </article>
           <div class="reader-stops" aria-hidden="true"></div>
@@ -1373,13 +1370,16 @@ class Site:
     </div>
     <nav class="reader-nav" aria-label="ページめくり" hidden>
       <button type="button" id="reader-next">← 次へ</button>
-      <label class="reader-size">文字サイズ
-        <select id="reader-size">
-          <option value="small">小</option>
-          <option value="standard" selected>標準</option>
-          <option value="large">大</option>
-        </select>
-      </label>
+      <div class="reader-nav-center">
+        <label class="reader-size">文字サイズ
+          <select id="reader-size">
+            <option value="small">小</option>
+            <option value="standard" selected>標準</option>
+            <option value="large">大</option>
+          </select>
+        </label>
+        <span class="reader-pagination" role="status"><span id="reader-position" class="visually-hidden"></span><span id="reader-total"></span></span>
+      </div>
       <button type="button" id="reader-prev">前へ →</button>
     </nav>
   </main>

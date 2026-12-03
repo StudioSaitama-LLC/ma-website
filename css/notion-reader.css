@@ -32,7 +32,7 @@ body.notion-reader {
   padding-block: 0.25rem;
 }
 
-.reader h1, .reader-front, .reader-text {
+.reader h1, .reader-front, .reader-text, .reader-stops {
   font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
 }
 
@@ -150,6 +150,7 @@ body.notion-reader {
 .reader-toc a { color: #302a23; }
 
 .reader.is-paged {
+  --page-margin: calc(1.65 * var(--type-size));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100vh;
@@ -238,7 +239,8 @@ body.notion-reader {
   flex: none;
   direction: ltr;
   writing-mode: vertical-rl;
-  height: 100%;
+  margin-top: var(--page-margin);
+  height: calc(100% - 2 * var(--page-margin));
   width: max-content;
 }
 
@@ -265,6 +267,23 @@ body.notion-reader {
   scroll-snap-stop: always;
 }
 
+.reader-stops > [data-folio] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  direction: ltr;
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  font-size: calc(0.72 * var(--type-size));
+  line-height: var(--page-margin);
+  text-align: left;
+}
+.reader-stops > [data-folio]::before { content: attr(data-chapter); }
+.reader-stops > [data-folio]::after { content: attr(data-folio); }
+/* 右綴じの本は奇数ページの小口が左、偶数ページの小口が右。 */
+.reader-stops > [data-folio]:nth-child(even) { text-align: right; }
+.reader[data-orientation="horizontal"] .reader-stops > [data-folio] { text-align: center; }
+
 .reader-nav {
   padding-top: 0.375rem;
   border-top: 1px solid currentColor;
@@ -279,4 +298,17 @@ body.notion-reader {
   cursor: pointer;
 }
 .reader-nav button:disabled { color: var(--muted); cursor: default; }
-#reader-position { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reader-nav-center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+.reader-pagination {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reader-nav button { white-space: nowrap; }
