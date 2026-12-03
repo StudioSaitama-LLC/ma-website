@@ -1313,12 +1313,19 @@ class Site:
         self.claim(cur)
         no = 1
         paragraphs = "\n".join("            <p>%s</p>" % esc(p) for p in self.chapter_paragraphs(no))
+        numerals = "〇 一 二 三 四 五 六 七 八 九 十 十一 十二".split()
         contents = []
         for chapter in self.manifesto["chapters"]:
-            entry = esc(chapter["heading"])
-            if chapter["no"] == no:
-                entry = '<a href="#reader-ch%d">%s</a>' % (no, entry)
-            contents.append("                <li>%s</li>" % entry)
+            number = chapter["no"]
+            numeral = numerals[number] if 0 <= number < len(numerals) else str(number)
+            title = numeral + "、" + esc(chapter["title"])
+            entry = "<span>%s</span>" % title
+            folio = ""
+            if number == no:
+                entry = '<a href="#reader-ch%d">%s</a>' % (no, title)
+                folio = '<span class="reader-toc-folio"></span>'
+            contents.append('                <li>%s<span class="reader-toc-leader" aria-hidden="true"></span>%s</li>'
+                            % (entry, folio))
         self.pages[cur] = """<!DOCTYPE html>
 {mark}
 <html lang="ja">
@@ -1343,14 +1350,17 @@ class Site:
           <section class="reader-front reader-cover" aria-label="表紙">
             <a class="reader-ribbon" href="#reader-ch{no}" aria-label="しおりの位置へ（初めてのときは本文の先頭へ）"></a>
             <div class="reader-cover-type">
-              <h2>WHO</h2>
-              <p>宮嶋孝尚</p>
+              <h2>{book_title}</h2>
+              <p>{author}</p>
             </div>
-            <span class="reader-cover-mark" aria-hidden="true">間</span>
+            <div class="reader-cover-imprint">
+              <span class="reader-cover-mark" aria-hidden="true">間</span>
+              <span>間｜MA</span>
+            </div>
           </section>
           <nav class="reader-front reader-toc" aria-labelledby="reader-toc-heading">
             <div class="reader-toc-inner">
-              <h2 id="reader-toc-heading">WHO　目次</h2>
+              <h2 id="reader-toc-heading">目次</h2>
               <ol>
 {contents}
               </ol>
@@ -1382,6 +1392,7 @@ class Site:
 </body>
 </html>
 """.format(mark=MARK, heading=esc(self.ch_label(no)), name=esc(self.site["name"]),
+           book_title=esc(self.manifesto["title"]), author=esc(self.manifesto["author"]),
            no=no, contents="\n".join(contents), paragraphs=paragraphs, common_css=self.asset_version("css/style.css"),
            reader_css=self.asset_version("css/notion-reader.css"), reader_js=self.asset_version("js/notion-reader.js"))
 

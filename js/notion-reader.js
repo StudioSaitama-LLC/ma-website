@@ -9,6 +9,7 @@
   const heading = document.getElementById("chapter-heading");
   const chapterTitle = heading.textContent;
   const stops = reader.querySelector(".reader-stops");
+  const tocFolio = reader.querySelector(".reader-toc-folio");
   const size = document.getElementById("reader-size");
   const next = document.getElementById("reader-next");
   const prev = document.getElementById("reader-prev");
@@ -98,7 +99,10 @@
 
   function layout() {
     reader.dataset.size = size.value;
-    if (!area.clientWidth || !area.clientHeight) return;
+    if (!area.clientWidth || !area.clientHeight) {
+      tocFolio.textContent = "";
+      return;
+    }
     // 行の途中で切れないように、ページ幅を行送りの倍数にする。
     const line = parseFloat(getComputedStyle(article).lineHeight);
     width = Math.max(1, Math.floor(area.clientWidth / line)) * line;
@@ -115,6 +119,9 @@
       }
       return sheet;
     }));
+    tocFolio.textContent = area.clientWidth >= line && textWidth > 0 && article.clientHeight > 0
+      ? stops.children[pageOf(0)].dataset.folio
+      : "";
     total.textContent = "全" + count + "ページ";
     display(page < firstTextPage ? page : pageOf(offset));
     scrollToPage(page);
