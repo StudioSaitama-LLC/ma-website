@@ -29,6 +29,7 @@ edge-riders.html
 index.html
 lab/dictionary/index.html
 lab/index.html
+lab/map/index.html
 lab/reference/index.html
 lab/research/index.html
 ma-channel.html

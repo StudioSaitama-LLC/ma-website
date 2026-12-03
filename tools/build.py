@@ -1582,6 +1582,69 @@ class Site:
                 '      <p class="room-sub">%s</p>\n    </div>\n    <p class="lab-lead">%s</p>'
                 % (self.gate_head(g, el="p"), self.local_nav(cur, g, door["url"]), esc(door["en"]), esc(door["ja"]), esc(door["role"])))
 
+    def build_lab_map(self):
+        cur = "lab/map/index.html"
+        config = self.lab["map"]
+        elements = {e["key"]: e["acts"] for e in self.lab["elements"]}
+        terms = {}
+        chapters = []
+        for t in self.lab["terms"]:
+            scenes = dict.fromkeys(act for key in t["elements"] for act in elements[key])
+            terms[t["key"]] = dict(word=t["word"], reading=t["reading"], sounds=t["onomatopoeia"],
+                                   related=t["related"], scenes=list(scenes))
+        for c in self.manifesto["chapters"]:
+            keys = [t["key"] for t in self.lab["terms"] if t["ch"] == c["no"]]
+            if not keys:
+                keys = config["chapter_terms"].get(str(c["no"]), ["kanzuru"])
+            if any(key not in terms for key in keys):
+                raise SystemExit("地図の章に Dictionary にない単語があります")
+            chapters.append(dict(title=c["title"], terms=keys))
+
+        images = {}
+        for scene, filename in config["scene_images"].items():
+            rel = "assets/scenes/" + filename
+            if not re.fullmatch(IMAGE_NAME, filename) or not os.path.isfile(os.path.join(ROOT, rel)):
+                raise SystemExit("地図の情景に使う画像を assets/scenes で確認してください")
+            images[scene] = self.href(cur, rel)
+        data = json.dumps(dict(terms=terms, chapters=chapters, images=images), ensure_ascii=False,
+                          separators=(",", ":")).replace("<", "\\u003c")
+        def asset(rel):
+            return self.href(cur, rel) + "?v=" + self.asset_version(rel)
+
+        self.claim(cur)
+        self.pages[cur] = f"""<!DOCTYPE html>
+{MARK}
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1414dc">
+<title>間の地図 | Lab | {esc(self.site["name"])}</title>
+<link rel="icon" href="{self.href(cur, "favicon.ico")}">
+<link rel="stylesheet" href="{asset("css/lab-map.css")}">
+<script defer src="{asset("js/lab-map.js")}"></script>
+</head>
+<body>
+<main>
+  <div id="atlas">
+    <header class="map-heading"><p>間｜MA Lab</p><h1>間の地図</h1>
+      <p class="hint">球を回して、気になる情景に触れてください。</p></header>
+    <div id="field" aria-label="章の地図"></div>
+    <noscript>球を回すには JavaScript を有効にしてください。</noscript>
+  </div>
+  <section id="inside" aria-labelledby="chapter-title" hidden>
+    <div id="backdrop" aria-hidden="true"></div>
+    <header class="inside-heading"><p>間｜MA Lab</p><h2 id="chapter-title"></h2></header>
+    <button type="button" id="leave" aria-label="地図に戻る" title="地図に戻る">↙</button>
+    <div id="current"></div>
+  </section>
+</main>
+<script type="application/json" id="map-data">{data}</script>
+</body>
+</html>
+"""
+
     def build_lab(self):
         lab = self.lab
         g = self.gate("lab")
@@ -2251,6 +2314,7 @@ class Site:
         self.build_home()
         self.build_notion()
         self.build_lab()
+        self.build_lab_map()
         self.build_channel()
         self.build_programs()
         self.build_episodes()

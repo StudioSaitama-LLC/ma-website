@@ -1,6 +1,17 @@
 {
   "_about": "Lab の試作データ。MA Notion（src/manifesto.json）の考えを要素（elements）に分解し、用語（Dictionary）・資料（Reference）・検証（Research）をその要素に結びつけて並べる。quote は MA Notion の本文にそのまま含まれる一節でなければならない（build.py が確かめる）。11/18 版の MA Notion と引用を照合した。",
   "version": "2026-10-22 試作 v0.3",
+  "map": {
+    "scene_images": {},
+    "chapter_terms": {
+      "7": ["route-goal", "tachidomaru", "rashinban"],
+      "8": ["tenchouzai", "kanju", "hagen"],
+      "9": ["naisei", "yohaku", "tomarigi"],
+      "10": ["algorithm", "oyoso", "shori"],
+      "11": ["kanzuru", "kanju", "tsujiai"],
+      "12": ["route-goal", "ma", "yoriyoku"]
+    }
+  },
   "intro": [
     "ぎゅうぎゅうに詰まるとき、",
     "ふっと呼吸が戻るような感覚。",
