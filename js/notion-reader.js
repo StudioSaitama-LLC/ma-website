@@ -4,6 +4,10 @@
   const viewport = reader.querySelector(".reader-window");
   const track = reader.querySelector(".reader-track");
   const article = reader.querySelector(".reader-text");
+  const front = Array.from(track.querySelectorAll(".reader-front"));
+  const firstTextPage = front.length;
+  const heading = document.getElementById("chapter-heading");
+  const chapterTitle = heading.textContent;
   const stops = reader.querySelector(".reader-stops");
   const orientation = reader.querySelector(".reader-orientation");
   const horizontal = orientation.querySelector('[value="horizontal"]');
@@ -22,7 +26,7 @@
   });
   if (!length) return;
 
-  let offset = 0;
+  let offset = null;
   let page = 0;
   let count = 1;
   let width = 0;
@@ -31,6 +35,7 @@
     const saved = JSON.parse(localStorage.getItem(bookmarkKey));
     if (saved && Number.isInteger(saved.offset)) {
       offset = Math.max(0, Math.min(saved.offset, length - 1));
+      page = firstTextPage;
     }
     if (saved && Array.from(size.options).some(option => option.value === saved.size)) {
       size.value = saved.size;
@@ -55,7 +60,7 @@
     const bounds = article.getBoundingClientRect();
     const center = (glyph.left + glyph.right) / 2;
     const distance = horizontal.checked ? center - bounds.left : bounds.right - center;
-    return Math.max(0, Math.min(count - 1, Math.floor(distance / width)));
+    return Math.max(firstTextPage, Math.min(count - 1, firstTextPage + Math.floor(distance / width)));
   }
 
   function firstOffset(target) {
@@ -74,13 +79,18 @@
     position.textContent = (page + 1) + " / " + count;
     prev.disabled = page === 0;
     next.disabled = page === count - 1;
+    heading.textContent = page < firstTextPage ? "試し読み" : chapterTitle;
+    front.forEach((sheet, i) => { sheet.inert = i !== page; });
+    article.inert = page < firstTextPage;
   }
 
   function recordPage(target) {
     if (target === page) return;
     display(target);
-    offset = firstOffset(page);
-    save();
+    if (page >= firstTextPage) {
+      offset = firstOffset(page);
+      save();
+    }
   }
 
   function scrollToPage(target) {
@@ -100,10 +110,10 @@
     viewport.style.width = width + "px";
     track.style.setProperty("--page-width", width + "px");
     const textWidth = horizontal.checked ? article.scrollWidth : article.getBoundingClientRect().width;
-    count = Math.max(1, Math.ceil((textWidth - 0.5) / width));
+    count = firstTextPage + Math.max(1, Math.ceil((textWidth - 0.5) / width));
     track.style.width = width * count + "px";
     stops.replaceChildren(...Array.from({ length: count }, () => document.createElement("span")));
-    display(pageOf(offset));
+    display(page < firstTextPage ? page : pageOf(offset));
     scrollToPage(page);
   }
 
@@ -124,6 +134,16 @@
   }, { passive: true });
   next.addEventListener("click", () => turn(1));
   prev.addEventListener("click", () => turn(-1));
+  function openText(event, index) {
+    event.preventDefault();
+    offset = index;
+    display(pageOf(offset));
+    scrollToPage(page);
+    viewport.focus({ preventScroll: true });
+    save();
+  }
+  reader.querySelector(".reader-ribbon").addEventListener("click", event => openText(event, offset ?? 0));
+  reader.querySelector(".reader-toc a").addEventListener("click", event => openText(event, 0));
   document.addEventListener("keydown", event => {
     if (event.target === size || orientation.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

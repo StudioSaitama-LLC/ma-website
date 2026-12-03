@@ -1313,6 +1313,12 @@ class Site:
         self.claim(cur)
         no = 1
         paragraphs = "\n".join("            <p>%s</p>" % esc(p) for p in self.chapter_paragraphs(no))
+        contents = []
+        for chapter in self.manifesto["chapters"]:
+            entry = esc(chapter["heading"])
+            if chapter["no"] == no:
+                entry = '<a href="#reader-ch%d">%s</a>' % (no, entry)
+            contents.append("                <li>%s</li>" % entry)
         self.pages[cur] = """<!DOCTYPE html>
 {mark}
 <html lang="ja">
@@ -1340,9 +1346,24 @@ class Site:
       <span id="reader-position" role="status" aria-label="ページ位置"></span>
     </header>
     <div class="reader-area">
-      <div class="reader-window" role="region" aria-label="章の本文" tabindex="0">
+      <div class="reader-window" role="region" aria-label="試し読み" tabindex="0">
         <div class="reader-track">
-          <article class="reader-text">
+          <section class="reader-front reader-cover" aria-label="表紙">
+            <a class="reader-ribbon" href="#reader-ch{no}" aria-label="しおりの位置へ（初めてのときは本文の先頭へ）"></a>
+            <div class="reader-cover-type">
+              <h2>WHO</h2>
+              <p>宮嶋孝尚</p>
+            </div>
+          </section>
+          <nav class="reader-front reader-toc" aria-labelledby="reader-toc-heading">
+            <div class="reader-toc-inner">
+              <h2 id="reader-toc-heading">WHO　目次</h2>
+              <ol>
+{contents}
+              </ol>
+            </div>
+          </nav>
+          <article class="reader-text" id="reader-ch{no}">
 {paragraphs}
           </article>
           <div class="reader-stops" aria-hidden="true"></div>
@@ -1364,7 +1385,7 @@ class Site:
 </body>
 </html>
 """.format(mark=MARK, heading=esc(self.ch_label(no)), name=esc(self.site["name"]),
-           no=no, paragraphs=paragraphs, common_css=self.asset_version("css/style.css"),
+           no=no, contents="\n".join(contents), paragraphs=paragraphs, common_css=self.asset_version("css/style.css"),
            reader_css=self.asset_version("css/notion-reader.css"), reader_js=self.asset_version("js/notion-reader.js"))
 
     # ---------- Lab（試作） ----------
