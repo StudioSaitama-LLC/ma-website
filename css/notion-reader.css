@@ -88,10 +88,12 @@ body.notion-reader {
 }
 .reader-cover {
   display: grid;
+  grid-template-rows: 1fr auto 1fr;
   place-items: center;
   min-height: 18rem;
 }
 .reader-cover-type {
+  grid-row: 2;
   display: flex;
   align-items: center;
   gap: 2rem;
@@ -103,6 +105,19 @@ body.notion-reader {
 }
 .reader-cover-type h2 { font-size: calc(var(--type-size) * 2.5); }
 .reader-cover-type p { font-size: var(--type-size); }
+.reader-cover-mark {
+  grid-row: 3;
+  align-self: end;
+  margin-bottom: clamp(0.375rem, 6cqh, 2.25rem);
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid currentColor;
+  color: #807568;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
 .reader-ribbon {
   position: absolute;
   top: 0;
@@ -215,7 +230,7 @@ body.notion-reader {
     grid-template: repeat(13, minmax(0, 1fr)) / 1fr;
   }
 }
-@container (max-height: 18rem) {
+@container (max-height: 18em) {
   .reader-cover-type { flex-direction: column; }
   .reader-cover-type h2 { font-size: min(calc(var(--type-size) * 2.5), 24cqh); }
 }

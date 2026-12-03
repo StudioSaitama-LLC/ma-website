@@ -1354,6 +1354,7 @@ class Site:
               <h2>WHO</h2>
               <p>宮嶋孝尚</p>
             </div>
+            <span class="reader-cover-mark" aria-hidden="true">間</span>
           </section>
           <nav class="reader-front reader-toc" aria-labelledby="reader-toc-heading">
             <div class="reader-toc-inner">
