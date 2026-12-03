@@ -1336,10 +1336,6 @@ class Site:
   <main class="reader" aria-label="MA Notion 試し読み">
     <header class="reader-head">
       <a href="notion/#ch{no}">MA Notion</a>
-      <div class="reader-orientation" role="radiogroup" aria-label="文字の向き" hidden>
-        <label><input class="visually-hidden" type="radio" name="orientation" value="vertical" aria-label="縦書き" checked><span>縦</span></label>
-        <label><input class="visually-hidden" type="radio" name="orientation" value="horizontal" aria-label="横書き"><span>横</span></label>
-      </div>
     </header>
     <div class="reader-area">
       <div class="reader-window" role="region" aria-label="試し読み" tabindex="0">

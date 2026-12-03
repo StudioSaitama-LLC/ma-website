@@ -9,8 +9,6 @@
   const heading = document.getElementById("chapter-heading");
   const chapterTitle = heading.textContent;
   const stops = reader.querySelector(".reader-stops");
-  const orientation = reader.querySelector(".reader-orientation");
-  const horizontal = orientation.querySelector('[value="horizontal"]');
   const size = document.getElementById("reader-size");
   const next = document.getElementById("reader-next");
   const prev = document.getElementById("reader-prev");
@@ -41,13 +39,12 @@
     if (saved && Array.from(size.options).some(option => option.value === saved.size)) {
       size.value = saved.size;
     }
-    if (saved && saved.orientation === "horizontal") horizontal.checked = true;
   } catch { /* 保存できない端末でも読める。 */ }
 
   function save() {
     try {
       localStorage.setItem(bookmarkKey, JSON.stringify({
-        offset, size: size.value, orientation: reader.dataset.orientation
+        offset, size: size.value
       }));
     } catch { /* 保存できない端末では、この画面の中だけで位置を保つ。 */ }
   }
@@ -60,7 +57,7 @@
     const glyph = range.getBoundingClientRect();
     const bounds = article.getBoundingClientRect();
     const center = (glyph.left + glyph.right) / 2;
-    const distance = horizontal.checked ? center - bounds.left : bounds.right - center;
+    const distance = bounds.right - center;
     return Math.max(firstTextPage, Math.min(count - 1, firstTextPage + Math.floor(distance / width)));
   }
 
@@ -96,22 +93,18 @@
   }
 
   function scrollToPage(target) {
-    viewport.scrollLeft = (horizontal.checked ? target : -target) * width;
+    viewport.scrollLeft = -target * width;
   }
 
   function layout() {
     reader.dataset.size = size.value;
-    reader.dataset.orientation = horizontal.checked ? "horizontal" : "vertical";
-    next.textContent = horizontal.checked ? "次へ →" : "← 次へ";
-    prev.textContent = horizontal.checked ? "← 前へ" : "前へ →";
     if (!area.clientWidth || !area.clientHeight) return;
-    // 縦組みは行送りの倍数、横組みは画面に収まる一段をページ幅にする。
+    // 行の途中で切れないように、ページ幅を行送りの倍数にする。
     const line = parseFloat(getComputedStyle(article).lineHeight);
-    width = horizontal.checked ? area.clientWidth
-      : Math.max(1, Math.floor(area.clientWidth / line)) * line;
+    width = Math.max(1, Math.floor(area.clientWidth / line)) * line;
     viewport.style.width = width + "px";
     track.style.setProperty("--page-width", width + "px");
-    const textWidth = horizontal.checked ? article.scrollWidth : article.getBoundingClientRect().width;
+    const textWidth = article.getBoundingClientRect().width;
     count = firstTextPage + Math.max(1, Math.ceil((textWidth - 0.5) / width));
     track.style.width = width * count + "px";
     stops.replaceChildren(...Array.from({ length: count }, (_, index) => {
@@ -136,11 +129,10 @@
   reader.classList.add("is-paged");
   heading.classList.add("visually-hidden");
   reader.querySelector(".reader-nav").hidden = false;
-  orientation.hidden = false;
   layout();
 
   viewport.addEventListener("scroll", () => {
-    const distance = horizontal.checked ? viewport.scrollLeft : -viewport.scrollLeft;
+    const distance = -viewport.scrollLeft;
     recordPage(Math.max(0, Math.min(count - 1, Math.round(distance / width))));
   }, { passive: true });
   next.addEventListener("click", () => turn(1));
@@ -156,17 +148,14 @@
   reader.querySelector(".reader-ribbon").addEventListener("click", event => openText(event, offset ?? 0));
   reader.querySelector(".reader-toc a").addEventListener("click", event => openText(event, 0));
   document.addEventListener("keydown", event => {
-    if (event.target === size || orientation.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target === size || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const forwardKey = horizontal.checked ? "ArrowRight" : "ArrowLeft";
-    turn(event.key === forwardKey ? 1 : -1);
+    turn(event.key === "ArrowLeft" ? 1 : -1);
   });
-  function changeLayout() {
+  size.addEventListener("change", () => {
     layout();
     save();
-  }
-  orientation.addEventListener("change", changeLayout);
-  size.addEventListener("change", changeLayout);
+  });
   new ResizeObserver(layout).observe(area);
 })();
