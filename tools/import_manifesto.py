@@ -6,7 +6,7 @@
 
 - 文字の取り込みは標準ライブラリだけで動く。埋め込み画像は macOS の sips で BMP にし、標準ライブラリで余白を切って PNG にする。
 - 冒頭の目次から章の題をとる。
-  12/14 版から: 「|title : who」のときは独立した「[題] []」の行が題。「|log:日付」「|name:書き手」が続く。
+  12/14 版から: 「|title :」の値が題（「who」は「WHO」と表記）。「|key word:」と次の角括弧の行はキーワード。
   10/22 版から: 「|Notion」「|感じぬ人」「|2026-10-16」「|宮嶋 孝尚」の後に「0.真面目な提案」…（題の無い「4.」などは飛ばす）
   10/16 版まで: 「感じぬ人 / 宮嶋 孝尚」の後に「第0章：「真面目な提案」」…
 - 本文は、最初の段落を第 0 章の見出し、「1.旅のはじまり」「３．おおよそ」のように番号で始まる段落を各章の見出しとみなして分ける。
@@ -226,12 +226,7 @@ def main():
         title_only = {}
         title, author = fields["title"], fields["name"]
         if title == "who":
-            # 12/14 版では題が未記入で、キーワードの次に「[題] []」が独立している。
-            candidates = [m[1].strip() for line in toc_lines
-                          if (m := re.fullmatch(r"\[([^\[\]]+)\]\s*\[\]", line))]
-            if len(candidates) != 1:
-                raise SystemExit("目次の「[題] []」の行を 1 つに特定できません")
-            title = candidates[0]
+            title = "WHO"
         date = re.match(r"^(\d{4}-\d{2}-\d{2})\b", fields.get("log", ""))
         if date:
             dated = date[1]
