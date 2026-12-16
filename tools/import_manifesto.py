@@ -5,13 +5,14 @@
   python3 tools/import_manifesto.py <About 間 宮嶋孝尚 YYYY／MM／DD.docx> [--out src/manifesto.json]
 
 - 文字の取り込みは標準ライブラリだけで動く。埋め込み画像は macOS の sips で BMP にし、標準ライブラリで余白を切って PNG にする。
-- 冒頭の目次から章の題をとる。目次の形は 2 つ読める。
+- 冒頭の目次から章の題をとる。
+  12/14 版から: 「|title :」の値が題（「who」は「WHO」と表記）。「|key word:」と次の角括弧の行はキーワード。
   10/22 版から: 「|Notion」「|感じぬ人」「|2026-10-16」「|宮嶋 孝尚」の後に「0.真面目な提案」…（題の無い「4.」などは飛ばす）
   10/16 版まで: 「感じぬ人 / 宮嶋 孝尚」の後に「第0章：「真面目な提案」」…
 - 本文は、最初の段落を第 0 章の見出し、「1.旅のはじまり」「３．おおよそ」のように番号で始まる段落を各章の見出しとみなして分ける。
   見出しは目次の題で「0. 真面目な提案」の形（半角の数字・点・空白）にそろえる。
 - 目次にだけあって本文に見出しの無い章は、本文の無い章（paragraphs が空）として題だけ取り込み、続きがあると分かるようにする。
-  題は目次の文のまま（「仮）」なども手を入れない）。ただし本文の無い章の題は TITLE_ONLY_TITLES（書き手の指定）を優先し、目次に無い章も題だけ足す。
+  題は目次の文のまま（「仮）」なども手を入れない）。旧書式だけは TITLE_ONLY_TITLES（書き手の指定）を優先し、目次に無い章も題だけ足す。
   本文が届いた章は原稿の題を正とする。
 - 段落の中の改行はそのまま残す。文には手を入れない。ただし FIXES に書いた直しだけは当てる（当たらなければ止める）。
 - 図の中の文字枠は {"box": [行, ...]} として、その図がある段落の直後に置く。表は取り込まず、注意を出す。
@@ -150,8 +151,9 @@ def export_figures(docx, chapters):
             clean = cropped_figure_png(converted.read_bytes())
             name = "figures/" + stem + ".png"
             target = ROOT / "assets" / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(clean)
+            if not target.is_file() or target.read_bytes() != clean:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(clean)
             p.clear()
             p.update(figure=name, alt=alts[index - 1])
 
@@ -214,11 +216,27 @@ def main():
 
     title, author, toc, dated = "", "", [], ""
     bars = [l[1:].strip() for l in toc_lines if l.startswith("|")]
-    for i, l in enumerate(bars):  # 10/22 版: 「|題」「|YYYY-MM-DD」「|書き手」が続く
-        date = re.match(r"^(\d{4}-\d{2}-\d{2})(?:\s.*)?$", l)
-        if date and 0 < i < len(bars) - 1:
-            title, dated, author = bars[i - 1], date.group(1), bars[i + 1]
-            break
+    fields = {}
+    for line in bars:
+        label, sep, value = line.partition(":")
+        if sep:
+            fields[label.strip()] = value.strip()
+    if "title" in fields and "name" in fields:
+        # 新書式では章番号も変わったので、仮題も含めて目次の並びをそのまま使う。
+        title_only = {}
+        title, author = fields["title"], fields["name"]
+        if title == "who":
+            title = "WHO"
+        date = re.match(r"^(\d{4}-\d{2}-\d{2})\b", fields.get("log", ""))
+        if date:
+            dated = date[1]
+    else:
+        title_only = TITLE_ONLY_TITLES
+        for i, line in enumerate(bars):  # 10/22 版: 「|題」「|YYYY-MM-DD」「|書き手」が続く
+            date = re.match(r"^(\d{4}-\d{2}-\d{2})(?:\s.*)?$", line)
+            if date and 0 < i < len(bars) - 1:
+                title, dated, author = bars[i - 1], date.group(1), bars[i + 1]
+                break
     for line in toc_lines:
         m = re.match(r"^第(\d+)章：「(.+)」$", line)
         n = re.match(r"^(\d+)\.\s*(\S.*)$", unicodedata.normalize("NFKC", line))
@@ -271,7 +289,7 @@ def main():
             chapters.append({"no": no, "title": t, "heading": "%d. %s" % (no, t), "paragraphs": []})
             have.add(no)
             print("注意: 「%d. %s」は本文が無いので、題だけ取り込みました" % (no, t), file=sys.stderr)
-    for no, t in sorted(TITLE_ONLY_TITLES.items()):
+    for no, t in sorted(title_only.items()):
         ch = next((c for c in chapters if c["no"] == no), None)
         if ch is None:
             chapters.append({"no": no, "title": t, "heading": "%d. %s" % (no, t), "paragraphs": []})
