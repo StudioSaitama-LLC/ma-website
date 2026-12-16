@@ -888,7 +888,7 @@ class Site:
                 self._ver[rel] = hashlib.sha1(f.read()).hexdigest()[:10]
         return self._ver[rel]
 
-    def page(self, cur, title, body, main_class="page", description=None):
+    def page(self, cur, title, body, main_class="page", description=None, extra_head=""):
         self.claim(cur)
         h = lambda t: self.href(cur, t)
         name = self.site["name"]
@@ -917,7 +917,7 @@ class Site:
 <link rel="icon" href="{ico}" sizes="any">
 <link rel="icon" type="image/png" href="{png}">
 <link rel="apple-touch-icon" href="{touch}">
-<link rel="stylesheet" href="{css}">
+<link rel="stylesheet" href="{css}">{extra_head}
 {spec}
 </head>
 <body>
@@ -934,7 +934,8 @@ class Site:
 """.format(mark=MARK, full=esc(full), robots=robots, desc=esc(desc), name=esc(name),
            og_image=esc(self.site["url"] + "assets/apple-touch-icon.png") if self.site.get("url") else h("assets/apple-touch-icon.png"),
            touch=h("assets/apple-touch-icon.png"), ico=h("favicon.ico"), png=h("assets/favicon.png"),
-           css=h("css/style.css") + "?v=" + self.asset_version("css/style.css"), header=self.header(cur), main_class=main_class, body=body.strip("\n"),
+           css=h("css/style.css") + "?v=" + self.asset_version("css/style.css"), extra_head=extra_head,
+           header=self.header(cur), main_class=main_class, body=body.strip("\n"),
            footer=self.footer(cur), js=h("js/main.js") + "?v=" + self.asset_version("js/main.js"), spec=SPECULATION)
         self.pages[cur] = doc
 
@@ -1213,13 +1214,14 @@ class Site:
     def fold_chapter(self, no, title, paras, i, label=None):
         """章の開閉（最初は見出しだけ）。章の題そのものが開閉のボタンで、右の ＋ が開く・− が閉じる。本文の最後の − でも閉じる。
         label を渡すとそれを見出しにする（MA Notion は原稿の「0. 真面目な提案」の形）。無ければ「第 n 章 : 「題」」。"""
-        return """    <section class="fold chapter is-folded" id="ch{no}">
+        return """    <section class="fold chapter is-folded" id="ch{no}"{data}>
       <h2 class="fold-head"><button class="fold-toggle" type="button" aria-expanded="false" aria-controls="ch{no}-body"><span class="ft-title" data-m="ch{i}" data-mt>{label}</span><span class="ft-sign" aria-hidden="true"></span></button></h2>
       <div class="fold-body prose" id="ch{no}-body">
 {paras}
         <p class="fold-end"><button class="fold-close" type="button" aria-controls="ch{no}-body" aria-label="「{title}」を閉じる"></button></p>
       </div>
-    </section>""".format(no=no, title=esc(title), label=esc(label or "第 %s 章 : 「%s」" % (no, title)), paras="\n".join(paras), i=i)
+    </section>""".format(no=no, title=esc(title), label=esc(label or "第 %s 章 : 「%s」" % (no, title)),
+                         data=' data-title="%s"' % esc(title) if label else "", paras="\n".join(paras), i=i)
 
     def notion_byline(self):
         """Notion の見出しの 2 段目: 原稿の題と書き手（「感じぬ人」 宮嶋 孝尚）。10/23 まなかの指定。"""
@@ -1231,27 +1233,69 @@ class Site:
         y, mo, d = (int(x) for x in self.manifesto["version"].split("-"))
         return "(最終更新日: %d年%d月%d日)" % (y, mo, d)
 
+    def bunko(self):
+        m = self.manifesto
+        title = m["title"].upper()
+        author = "".join(m["author"].split())
+        return f"""    <section id="bunko" class="bunko" aria-label="間文庫「{esc(title)}」" data-version="{esc(m['version'])}" hidden>
+      <div class="bunko-frame" id="bunko-frame" tabindex="0" role="group" aria-label="本をめくる（左矢印で次へ、右矢印で前へ）">
+        <div class="bunko-page bunko-cover">
+          <div class="bunko-border">
+            <p class="bunko-series">間文庫</p>
+            <h2 class="bunko-title" style="--length:{max(1, len(title))}">{esc(title)}</h2>
+            <p class="bunko-author">{esc(author)}著</p>
+            <svg class="bunko-mark" viewBox="0 0 124 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M62 47C58 32 71 26 64 17S67 6 72 2"/>
+              <path d="M62 47Q42 34 12 39L12 80Q43 76 62 90Q82 76 112 80V39Q82 34 62 47V90"/>
+              <path d="M12 44L6 46V86Q42 82 60 94H64Q82 82 118 86V46L112 44"/>
+              <path d="M6 51L2 52V91Q40 87 59 98H65Q84 87 122 91V52L118 51"/>
+            </svg>
+            <p class="bunko-publisher">まなか出版</p>
+          </div>
+          <button type="button" class="bunko-open" aria-label="表紙をめくる"><span>タップして<br>ページを捲る</span></button>
+        </div>
+        <div class="bunko-leaves" hidden></div>
+      </div>
+      <div class="bunko-controls">
+        <button type="button" class="bunko-next" aria-controls="bunko-frame">← 次へ</button>
+        <label>文字サイズ<span class="bunko-size"><select aria-controls="bunko-frame">
+          <option value="small">小</option><option value="normal" selected>標準</option><option value="large">大</option>
+        </select></span></label>
+        <button type="button" class="bunko-prev" aria-controls="bunko-frame" disabled>前へ →</button>
+      </div>
+      <p class="visually-hidden" role="status"></p>
+    </section>"""
+
     def build_notion(self):
         cur = "notion/index.html"
+        def asset(path):
+            return self.href(cur, path) + "?v=" + self.asset_version(path)
+
+        extra = ('\n<link rel="stylesheet" href="%s">\n<script defer src="%s"></script>'
+                 % (asset("css/bunko.css"), asset("js/bunko.js")))
         m = self.manifesto
         n = self.site["notion"]
+        # 章の HTML を文庫の組版にも使う。スクリプトが読み込めない場合も章とリンクを残す。
+        layouts = {"notion-5-1": "side", "notion-5-2": "side", "notion-5-3": "full", "notion-5-4": "bottom"}
         chapters = []
         for i, c in enumerate(m["chapters"]):
             if not c["paragraphs"]:
                 # 本文がまだ無い章（題だけ先に出す章）: 開けないので開閉のボタンを付けず、題だけを出す
-                chapters.append('    <section class="chapter chapter-title-only" id="ch%d">\n'
+                chapters.append('    <section class="chapter chapter-title-only" id="ch%d" data-title="%s">\n'
                                 '      <h2 class="fold-head"><span class="ft-title" data-m="ch%d" data-mt>%s</span></h2>\n'
-                                '    </section>' % (c["no"], i, esc(c["heading"])))
+                                '    </section>' % (c["no"], esc(c["title"]), i, esc(c["heading"])))
                 continue
             out = []
             for p in c["paragraphs"]:
                 if isinstance(p, dict) and isinstance(p.get("figure"), str):
                     # 原稿内の図は本文の引用照合へ混ぜず、章内の画像としてだけ出す。
                     # figure は assets/ からの相対パスで、alt は原稿を補う説明文。
-                    figure = self.href(cur, "assets/%s" % p["figure"])
+                    stem = os.path.splitext(os.path.basename(p["figure"]))[0]
+                    figure = (asset("assets/figures/%s.svg" % stem) if stem in layouts
+                              else self.href(cur, "assets/%s" % p["figure"]))
                     alt = p.get("alt", "")
-                    out.append('        <figure class="manifesto-figure"><a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" decoding="async"></a></figure>'
-                               % (figure, figure, esc(alt)))
+                    out.append('        <figure class="manifesto-figure" data-layout="%s"><a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" decoding="async"></a></figure>'
+                               % (layouts.get(stem, "full"), self.href(cur, "assets/%s" % p["figure"]), figure, esc(alt)))
                 elif isinstance(p, dict) and isinstance(p.get("box"), list):
                     out.append('        <div class="manifesto-box">\n%s\n        </div>'
                                % "\n".join("          <p>%s</p>" % esc(l) for l in p["box"]))
@@ -1272,6 +1316,7 @@ class Site:
   <div class="content notion">
     {head}
 
+{bunko}
     <div class="chapters">
 {chapters}
     </div>
@@ -1302,11 +1347,11 @@ class Site:
     <p class="formula formula-notion" data-m="formula"><span class="fm-left" data-m="fml" data-mt>We create of Your MA <span class="fm-eq">=</span></span><span class="fm-frac"><span class="fm-num" data-m="fmn" data-mt>Lab × Ch × Do</span><span class="fm-bar" aria-hidden="true"></span><span class="fm-den" data-m="fmd" data-mt>Notion</span></span></p>
   </div>
 """.format(logo=self.logo(cur, "logo-mark lm-notion", m="lmn"), head=self.gate_head(self.gate("notion"), sub=self.notion_byline(), plain=self.notion_updated()),
-           chapters="\n\n".join(chapters), core_label=self.frame(core["label"], m="corel"), core_heading=esc(core["heading"]),
+           bunko=self.bunko(), chapters="\n\n".join(chapters), core_label=self.frame(core["label"], m="corel"), core_heading=esc(core["heading"]),
            core_lines=brs(core["lines"]), dense=self.href(cur, "assets/figures/dots-dense.svg"), sparse=self.href(cur, "assets/figures/dots-sparse.svg"), cap0=esc(cap[0]), cap1=esc(cap[1]), cap2=esc(cap[2]),
            steps_label=self.frame(steps["label"], m="stepl"), steps_lines=brs(steps["lines"]),
            flow="\n".join(flow), book=self.illust(cur, "book", "book-illust", m="book"))
-        self.page(cur, "Notion", body)
+        self.page(cur, "Notion", body, extra_head=extra)
 
     # ---------- Lab（試作） ----------
 

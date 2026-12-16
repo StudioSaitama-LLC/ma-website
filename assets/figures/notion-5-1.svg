@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 960" role="img" aria-labelledby="title desc">
+  <title id="title">図1 新たな行動原理</title>
+  <desc id="desc">情報から処理、目的、行動、成果へ進む流れ</desc>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L8 4 0 8z" fill="#fff"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="150" cy="64" r="22"/>
+    <path d="M116 140c0-27 15-43 34-43s34 16 34 43v27M116 140v27"/>
+    <path d="M150 182v42" marker-end="url(#a)"/>
+    <rect x="48" y="241" width="204" height="78" rx="4"/>
+    <path d="M150 319v31" marker-end="url(#a)"/>
+    <circle cx="150" cy="419" r="59"/>
+    <path d="M150 478v29" marker-end="url(#a)"/>
+  </g>
+  <g fill="#fff" font-family="Hiragino Mincho ProN, Yu Mincho, serif" text-anchor="middle">
+    <text x="150" y="266" font-size="24">Step1</text>
+    <text x="150" y="306" font-size="36">情報</text>
+    <text x="150" y="414" font-size="25">新たな</text>
+    <text x="150" y="443" font-size="25">行動原理</text>
+  </g>
+  <g fill="#fff">
+    <rect x="48" y="523" width="204" height="78" rx="4"/>
+    <rect x="48" y="642" width="204" height="78" rx="4"/>
+    <rect x="48" y="761" width="204" height="78" rx="4"/>
+    <rect x="48" y="880" width="204" height="78" rx="4"/>
+  </g>
+  <g fill="#1414dc" font-family="Hiragino Mincho ProN, Yu Mincho, serif" text-anchor="middle">
+    <text x="150" y="548" font-size="22">Step2</text>
+    <text x="150" y="588" font-size="34">処理</text>
+    <text x="150" y="667" font-size="22">Step3</text>
+    <text x="150" y="707" font-size="34">目的</text>
+    <text x="150" y="786" font-size="22">Step4</text>
+    <text x="150" y="826" font-size="34">行動</text>
+    <text x="150" y="905" font-size="22">Step5</text>
+    <text x="150" y="945" font-size="34">成果</text>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="3" marker-end="url(#a)">
+    <path d="M150 601v26"/>
+    <path d="M150 720v26"/>
+    <path d="M150 839v26"/>
+  </g>
+</svg>

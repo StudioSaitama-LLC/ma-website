@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 1090" role="img" aria-labelledby="title desc">
+  <title id="title">図3 ふたつの行動原理</title>
+  <desc id="desc">突然の雨という情報から、感ずる行動原理と新たな行動原理へ分かれる図</desc>
+  <defs>
+    <marker id="white-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L8 4 0 8z" fill="#fff"/>
+    </marker>
+    <marker id="aqua-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L8 4 0 8z" fill="#00ffff"/>
+    </marker>
+  </defs>
+  <g font-family="Hiragino Mincho ProN, Yu Mincho, serif" text-anchor="middle">
+    <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="340" cy="42" r="18"/>
+      <path d="M312 101c0-22 12-35 28-35s28 13 28 35v25M312 101v25"/>
+      <path d="M340 139v25" marker-end="url(#white-arrow)"/>
+      <rect x="218" y="174" width="244" height="55" rx="4"/>
+      <path d="M340 229v27" marker-end="url(#white-arrow)"/>
+      <rect x="218" y="267" width="244" height="55" rx="4" stroke-dasharray="8 7"/>
+    </g>
+    <text x="340" y="208" fill="#fff" font-size="27">Step1　情報</text>
+    <text x="340" y="302" fill="#fff" font-size="25">情報 ＝ 突然の雨</text>
+    <g fill="#ff5bd7" font-size="27">
+      <text x="340" y="358">思</text>
+      <text x="340" y="389">考</text>
+      <text x="340" y="420">の</text>
+      <text x="340" y="451">岐</text>
+      <text x="340" y="482">路</text>
+    </g>
+    <path d="M320 337L204 405" fill="none" stroke="#00ffff" stroke-width="3" marker-end="url(#aqua-arrow)"/>
+    <path d="M360 337l116 68" fill="none" stroke="#fff" stroke-width="3" marker-end="url(#white-arrow)"/>
+    <circle cx="130" cy="410" r="59" fill="#00ffff"/>
+    <circle cx="550" cy="410" r="59" fill="none" stroke="#fff" stroke-width="3"/>
+    <text x="130" y="402" fill="#1414dc" font-size="23">感ずる</text>
+    <text x="130" y="434" fill="#1414dc" font-size="23">行動原理</text>
+    <text x="550" y="402" fill="#fff" font-size="23">新たな</text>
+    <text x="550" y="434" fill="#fff" font-size="23">行動原理</text>
+    <text x="340" y="515" fill="#fff" font-size="25">〈　目の前の世界　〉</text>
+    <g fill="#00ffff">
+      <rect x="10" y="548" width="310" height="46"/>
+      <rect x="10" y="660" width="310" height="46"/>
+      <rect x="10" y="772" width="310" height="46"/>
+      <rect x="10" y="928" width="310" height="46"/>
+    </g>
+    <g fill="#fff">
+      <rect x="360" y="548" width="310" height="46"/>
+      <rect x="360" y="660" width="310" height="46"/>
+      <rect x="360" y="772" width="310" height="46"/>
+      <rect x="360" y="928" width="310" height="46"/>
+    </g>
+    <g fill="none" stroke-width="2.5" stroke-dasharray="7 6">
+      <g stroke="#00ffff">
+        <rect x="10" y="594" width="310" height="54"/>
+        <rect x="10" y="706" width="310" height="54"/>
+        <rect x="10" y="818" width="310" height="98"/>
+        <rect x="10" y="974" width="310" height="92"/>
+      </g>
+      <g stroke="#fff">
+        <rect x="360" y="594" width="310" height="54"/>
+        <rect x="360" y="706" width="310" height="54"/>
+        <rect x="360" y="818" width="310" height="98"/>
+        <rect x="360" y="974" width="310" height="92"/>
+      </g>
+    </g>
+    <g fill="#1414dc" font-size="25">
+      <text x="165" y="580">Step2　感受</text>
+      <text x="165" y="692">Step3　感情</text>
+      <text x="165" y="804">Step4　行動</text>
+      <text x="165" y="960">Step5　受容</text>
+      <text x="515" y="580">Step2　処理</text>
+      <text x="515" y="692">Step3　目的</text>
+      <text x="515" y="804">Step4　行動</text>
+      <text x="515" y="960">Step5　成果</text>
+    </g>
+    <g fill="#fff" font-size="23">
+      <text x="165" y="629">あの日の雨に似ている</text>
+      <text x="165" y="741">切なくどこか懐かしい</text>
+      <text x="165" y="858">雨宿りして</text>
+      <text x="165" y="889">ボーッとする</text>
+      <text x="165" y="1013">少し身軽な</text>
+      <text x="165" y="1044">心持ちとなり帰社</text>
+      <text x="515" y="629">雨雲が深い</text>
+      <text x="515" y="741">濡れずに帰社</text>
+      <text x="515" y="848">A 天気調査 → 3時間降る</text>
+      <text x="515" y="875">B コンビニ調査 → 傘手配</text>
+      <text x="515" y="902">C 路線確認 → 快速10分後</text>
+      <text x="515" y="1013">雨に当たることなく</text>
+      <text x="515" y="1044">予定通り帰社</text>
+    </g>
+  </g>
+</svg>
