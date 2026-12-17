@@ -1233,7 +1233,7 @@ class Site:
         y, mo, d = (int(x) for x in self.manifesto["version"].split("-"))
         return "(最終更新日: %d年%d月%d日)" % (y, mo, d)
 
-    def bunko(self):
+    def bunko(self, cur):
         m = self.manifesto
         title = m["title"].upper()
         author = "".join(m["author"].split())
@@ -1244,12 +1244,7 @@ class Site:
             <p class="bunko-series">間文庫</p>
             <h2 class="bunko-title" style="--length:{max(1, len(title))}">{esc(title)}</h2>
             <p class="bunko-author">{esc(author)}著</p>
-            <svg class="bunko-mark" viewBox="0 0 124 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M62 47C58 32 71 26 64 17S67 6 72 2"/>
-              <path d="M62 47Q42 34 12 39L12 80Q43 76 62 90Q82 76 112 80V39Q82 34 62 47V90"/>
-              <path d="M12 44L6 46V86Q42 82 60 94H64Q82 82 118 86V46L112 44"/>
-              <path d="M6 51L2 52V91Q40 87 59 98H65Q84 87 122 91V52L118 51"/>
-            </svg>
+            {self.illust(cur, "book", "bunko-mark")}
             <p class="bunko-publisher">まなか出版</p>
           </div>
           <button type="button" class="bunko-open" aria-label="表紙をめくる"><span>タップして<br>ページを捲る</span></button>
@@ -1347,7 +1342,7 @@ class Site:
     <p class="formula formula-notion" data-m="formula"><span class="fm-left" data-m="fml" data-mt>We create of Your MA <span class="fm-eq">=</span></span><span class="fm-frac"><span class="fm-num" data-m="fmn" data-mt>Lab × Ch × Do</span><span class="fm-bar" aria-hidden="true"></span><span class="fm-den" data-m="fmd" data-mt>Notion</span></span></p>
   </div>
 """.format(logo=self.logo(cur, "logo-mark lm-notion", m="lmn"), head=self.gate_head(self.gate("notion"), sub=self.notion_byline(), plain=self.notion_updated()),
-           bunko=self.bunko(), chapters="\n\n".join(chapters), core_label=self.frame(core["label"], m="corel"), core_heading=esc(core["heading"]),
+           bunko=self.bunko(cur), chapters="\n\n".join(chapters), core_label=self.frame(core["label"], m="corel"), core_heading=esc(core["heading"]),
            core_lines=brs(core["lines"]), dense=self.href(cur, "assets/figures/dots-dense.svg"), sparse=self.href(cur, "assets/figures/dots-sparse.svg"), cap0=esc(cap[0]), cap1=esc(cap[1]), cap2=esc(cap[2]),
            steps_label=self.frame(steps["label"], m="stepl"), steps_lines=brs(steps["lines"]),
            flow="\n".join(flow), book=self.illust(cur, "book", "book-illust", m="book"))

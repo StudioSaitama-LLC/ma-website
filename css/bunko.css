@@ -42,25 +42,27 @@
 }
 
 /* 表紙 */
+.bunko:not(.is-open) { --rule: 1px; }
 .bunko-border {
   position: absolute;
-  inset: 12% 10%;
+  inset: 11.5% 10%;
   border: var(--rule) solid;
-  border-radius: calc(var(--page) * 0.05);
+  border-radius: calc(var(--page) * 0.036);
   text-align: center;
 }
 .bunko-border > * { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .bunko-series, .bunko-publisher { font-size: calc(var(--page) * 0.043); letter-spacing: .36em; padding-left: .36em; }
 .bunko-series { top: 8%; }
 .bunko-title {
-  top: 21%;
-  transform: translate(-50%, -50%);
-  font-size: min(calc(var(--page) * 0.14), calc(var(--page) * 0.52 / var(--length)));
-  letter-spacing: .28em;
-  padding-left: .28em;
+  top: 22%;
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 700;
+  font-size: min(calc(var(--page) * 0.14), calc(var(--page) * 0.45 / var(--length)));
+  letter-spacing: .9em;
+  padding-left: .9em;
 }
-.bunko-author { top: 42%; font-size: calc(var(--page) * 0.054); letter-spacing: .23em; padding-left: .23em; }
-.bunko-mark { width: calc(var(--page) * 0.3); bottom: 19%; }
+.bunko-author { top: 42%; font-size: calc(var(--page) * 0.054); letter-spacing: .36em; padding-left: .36em; }
+.bunko-mark { width: calc(var(--page) * 0.26); bottom: 19%; color: inherit; }
 .bunko-publisher { bottom: 8%; }
 .bunko-open {
   position: absolute;
