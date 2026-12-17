@@ -26,7 +26,7 @@
   border: var(--rule) solid;
   pointer-events: none;
 }
-.bunko-leaves { display: flex; flex-direction: row-reverse; }
+.bunko-leaves { cursor: pointer; display: flex; flex-direction: row-reverse; }
 .bunko-page {
   position: relative;
   width: 100%;
@@ -169,20 +169,20 @@
   inset: 12% 7% 8%;
   display: flex;
   flex-direction: row-reverse;
-  font-size: calc(var(--page) * 1.28 / var(--chars));
+  zoom: var(--text-zoom);
+  font-size: var(--text-size);
   text-autospace: no-autospace;
 }
 .bunko-line {
   flex: none;
   writing-mode: vertical-rl;
   white-space: pre;
-  width: calc(var(--page) * 0.86 / var(--columns));
-  line-height: calc(var(--page) * 0.86 / var(--columns));
+  width: calc(var(--text-page) * 0.86 / var(--columns));
+  line-height: calc(var(--text-page) * 0.86 / var(--columns));
 }
-h3.bunko-line { font-size: min(1.21em, calc(var(--page) * 1.26 / var(--length))); }
+h3.bunko-line { font-size: min(1.21em, calc(var(--text-page) * 1.26 / var(--length))); }
 .bunko-line.is-indent { text-indent: 1em; }
 .bunko-line.is-box {
-  font-size: .92em;
   border-top: 1px dotted;
   border-bottom: 1px dotted;
   padding-top: .4em;

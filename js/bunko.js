@@ -3,9 +3,9 @@
   "use strict";
 
   const COVER = 0, TOC = 1, FIRST = 3;
-  const grids = {
-    phone: { small: [24, 10], normal: [20, 8], large: [17, 7] },
-    spread: { small: [33, 18], normal: [29, 14], large: [24, 12] }
+  const fontSizes = {
+    phone: { small: 15, normal: 18, large: 22 },
+    spread: { small: 18, normal: 20, large: 25 }
   };
 
   function chapterLabel(chapter) {
@@ -79,7 +79,8 @@
           placeFigure(block);
           offset++;
         } else {
-          lines.push(...wrap(block.text, chars, offset, !block.box, block.box));
+          // 囲みの罫線と余白に一字分を空ける。
+          lines.push(...wrap(block.text, block.box ? chars - 1 : chars, offset, !block.box, block.box));
           offset += Array.from(block.text).length;
         }
       }
@@ -222,11 +223,21 @@
     go(left && left.figure ? target + 1 : target);
   }
 
+  let lastGrid;
   function reflow() {
-    fitPage();
-    const grid = wide.matches ? grids.spread : grids.phone;
-    const [chars, columns] = grid[select.value];
-    book.style.setProperty("--chars", chars);
+    // 本文だけサイト全体の拡大縮小を相殺し、実際の紙面に収まる字数と行数で組む。
+    const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+    const width = wide.matches ? 262 : document.body.clientWidth * zoom * 0.8;
+    const size = (wide.matches ? fontSizes.spread : fontSizes.phone)[select.value];
+    book.style.setProperty("--page", width / zoom + "px");
+    book.style.setProperty("--text-page", width + "px");
+    book.style.setProperty("--text-zoom", 1 / zoom);
+    book.style.setProperty("--text-size", size + "px");
+    const chars = Math.max(2, Math.floor(width * 1.28 / size));
+    const columns = Math.max(2, Math.floor(width * 0.86 / (size * 1.6)));
+    const grid = [wide.matches, chars, columns].join("/");
+    if (grid === lastGrid) return;
+    lastGrid = grid;
     book.style.setProperty("--columns", columns);
     pages = paginate(chapters, chars, columns, wide.matches);
     let target = COVER;
@@ -247,16 +258,9 @@
     book.scrollIntoView({ block: "start" });
   }
 
-  // サイト全体に zoom が掛かる幅でも、枠と文字を同じ倍率で表示する。
-  function fitPage() {
-    const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
-    const width = wide.matches ? 262 / zoom : document.body.clientWidth * 0.8;
-    book.style.setProperty("--page", width + "px");
-  }
-
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (saved && Object.hasOwn(grids.phone, saved.size)) {
+    if (saved && Object.hasOwn(fontSizes.phone, saved.size)) {
       select.value = saved.size;
       if (saved.version === book.dataset.version) bookmark = saved.bookmark;
     }
@@ -266,7 +270,7 @@
   book.hidden = false;
   openChapter();
   window.addEventListener("hashchange", openChapter);
-  window.addEventListener("resize", fitPage);
+  window.addEventListener("resize", reflow);
   wide.addEventListener("change", reflow);
   select.addEventListener("change", () => { reflow(); save(); });
   next.addEventListener("click", () => turn(1));
@@ -274,6 +278,11 @@
   cover.querySelector("button").addEventListener("click", () => {
     turn(1);
     frame.focus({ preventScroll: true });
+  });
+  leaves.addEventListener("click", event => {
+    if (event.target.closest("button") || !window.getSelection().isCollapsed) return;
+    const rect = leaves.getBoundingClientRect();
+    turn(event.clientX < rect.left + rect.width / 2 ? 1 : -1);
   });
   frame.addEventListener("keydown", event => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -294,8 +303,12 @@
     const dx = event.changedTouches[0].clientX - touch.clientX;
     const dy = event.changedTouches[0].clientY - touch.clientY;
     touch = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx > 0 ? 1 : -1);
-  }, { passive: true });
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      // スワイプ後のクリックで二重にめくらない。
+      if (event.cancelable) event.preventDefault();
+      turn(dx > 0 ? 1 : -1);
+    }
+  }, { passive: false });
 
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
