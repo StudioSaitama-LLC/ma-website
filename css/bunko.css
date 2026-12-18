@@ -1,0 +1,219 @@
+/* 頁の幅を基準に組む。文字サイズを変えても、本の外寸と操作の位置は動かさない。 */
+.bunko {
+  --paper: #1414dc;
+  --ink: #fff;
+  --link: #0ff;
+  --rule: 2px;
+  --width: var(--page);
+  margin: 44px calc(-1 * var(--gut)) 0;
+  line-height: 1;
+  hanging-punctuation: none;
+}
+.notion .manifesto-figure { background: #1414dc; }
+.bunko-frame, .bunko-controls { width: var(--width); margin-inline: calc((100% - var(--width)) / 2); }
+.bunko-frame {
+  position: relative;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP", serif;
+  touch-action: pan-y pinch-zoom;
+}
+.bunko-frame:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+.bunko-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--rule) solid;
+  pointer-events: none;
+}
+.bunko-leaves { cursor: pointer; display: flex; flex-direction: row-reverse; }
+.bunko-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.64;
+}
+.bunko button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* 表紙 */
+.bunko:not(.is-open) { --rule: 1px; }
+.bunko-border {
+  position: absolute;
+  inset: 11.5% 10%;
+  border: var(--rule) solid;
+  border-radius: calc(var(--page) * 0.036);
+  text-align: center;
+}
+.bunko-border > * { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.bunko-series, .bunko-publisher { font-size: calc(var(--page) * 0.043); letter-spacing: .36em; padding-left: .36em; }
+.bunko-series { top: 8%; }
+.bunko-title {
+  top: 22%;
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 700;
+  font-size: min(calc(var(--page) * 0.14), calc(var(--page) * 0.45 / var(--length)));
+  letter-spacing: .9em;
+  padding-left: .9em;
+}
+.bunko-author { top: 42%; font-size: calc(var(--page) * 0.054); letter-spacing: .36em; padding-left: .36em; }
+.bunko-mark { width: calc(var(--page) * 0.26); bottom: 19%; color: inherit; }
+.bunko-publisher { bottom: 8%; }
+.bunko-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.bunko-open span {
+  display: grid;
+  place-content: center;
+  width: calc(var(--page) * 0.53);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--link);
+  color: var(--paper);
+  font: 500 calc(var(--page) * 0.054)/1.55 "Noto Sans JP", sans-serif;
+  opacity: 0;
+}
+.bunko-cover.is-visible:not(.is-read) .bunko-open span { animation: bunko-hint .6s ease .6s forwards; }
+@keyframes bunko-hint { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .bunko-cover.is-visible:not(.is-read) .bunko-open span { animation: none; opacity: 1; }
+}
+
+/* 操作 */
+.bunko-controls {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: clamp(12px, 3.55vw, 15px);
+  white-space: nowrap;
+}
+.bunko-controls button { color: var(--accent); min-height: 44px; }
+.bunko-next { text-align: left; }
+.bunko-prev { text-align: right; }
+.bunko-controls button:disabled { opacity: .35; cursor: default; }
+.bunko-controls label { display: flex; align-items: center; gap: .55em; }
+.bunko-size { position: relative; }
+.bunko-size select {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid;
+  border-radius: 0;
+  padding: 0 1.45em 0 .6em;
+  height: 2.25em;
+  cursor: pointer;
+}
+.bunko-size::before, .bunko-size::after {
+  position: absolute;
+  content: "";
+  right: .45em;
+  border: .31em solid transparent;
+  pointer-events: none;
+}
+.bunko-size::before { bottom: calc(50% + 1px); border-bottom-color: currentColor; }
+.bunko-size::after { top: calc(50% + 1px); border-top-color: currentColor; }
+
+/* 目次。題と頁番号を上下に固定し、間の長さだけを点線で埋める。 */
+.bunko-toc {
+  position: absolute;
+  inset: 19% 8%;
+  display: flex;
+  flex-direction: row-reverse;
+  font-size: calc(var(--page) * 0.051);
+}
+.bunko-toc-title, .bunko-entry-name { writing-mode: vertical-rl; white-space: nowrap; }
+.bunko-toc-title {
+  font-size: 1.16em;
+  line-height: 1;
+  letter-spacing: .24em;
+  padding-inline-start: .05em;
+  margin-left: calc(var(--page) * 0.06);
+}
+.bunko-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  gap: .45em;
+  min-width: 0;
+}
+.bunko-entry-name { color: var(--link); letter-spacing: .045em; }
+.bunko-entry:hover .bunko-entry-name { text-decoration: underline; text-underline-offset: .14em; }
+.bunko-leader { flex: 1; border-left: 1px dotted currentColor; }
+.bunko-page-ref { font-size: .88em; font-variant-numeric: tabular-nums; }
+
+/* 本文。1頁の高さは幅の約164%、うち128%分を文字に使う。 */
+.bunko-running, .bunko-folio {
+  position: absolute;
+  top: 5.1%;
+  font-size: calc(var(--page) * 0.037);
+  line-height: 1.2;
+}
+.bunko-running { left: 16%; right: 16%; letter-spacing: .22em; text-align: center; }
+.bunko-folio { right: 7%; }
+.bunko-folio.is-left { left: 7%; right: auto; }
+.bunko-text {
+  position: absolute;
+  inset: 12% 7% 8%;
+  display: flex;
+  flex-direction: row-reverse;
+  zoom: var(--text-zoom);
+  font-size: var(--text-size);
+  text-autospace: no-autospace;
+}
+.bunko-line {
+  flex: none;
+  writing-mode: vertical-rl;
+  white-space: pre;
+  width: calc(var(--text-page) * 0.86 / var(--columns));
+  line-height: calc(var(--text-page) * 0.86 / var(--columns));
+}
+h3.bunko-line { font-size: min(1.21em, calc(var(--text-page) * 1.26 / var(--length))); }
+.bunko-line.is-indent { text-indent: 1em; }
+.bunko-line.is-box {
+  border-top: 1px dotted;
+  border-bottom: 1px dotted;
+  padding-top: .4em;
+}
+.bunko-figure {
+  position: absolute;
+  object-fit: contain;
+  display: block;
+  width: 92%;
+  height: 86%;
+  top: 10%;
+  left: 4%;
+}
+.with-side .bunko-figure { width: 44%; left: 5%; top: 11%; height: 81%; }
+.with-bottom .bunko-figure { top: 54%; height: 42%; }
+
+@media (min-width: 960px) {
+  .bunko { --rule: 1px; margin-top: 62px; }
+  .bunko.is-open { --width: calc(2 * var(--page)); }
+  .bunko-page { aspect-ratio: 262 / 432; }
+  .bunko-leaves .bunko-page { width: 50%; }
+  .bunko-leaves::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    border-left: 1px solid;
+  }
+  .bunko-open span { width: calc(var(--page) * 0.38); font-size: calc(var(--page) * 0.0435); }
+  .bunko-controls { font-size: calc(var(--page) * .05); }
+  .bunko-toc { font-size: calc(var(--page) * 0.0465); }
+  .bunko-text { color: rgb(255 255 255 / .92); }
+}
