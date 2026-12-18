@@ -1290,7 +1290,7 @@ class Site:
                               else self.href(cur, "assets/%s" % p["figure"]))
                     alt = p.get("alt", "")
                     out.append('        <figure class="manifesto-figure" data-layout="%s"><a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" decoding="async"></a></figure>'
-                               % (layouts.get(stem, "full"), self.href(cur, "assets/%s" % p["figure"]), figure, esc(alt)))
+                               % (layouts.get(stem, "full"), figure, figure, esc(alt)))
                 elif isinstance(p, dict) and isinstance(p.get("box"), list):
                     out.append('        <div class="manifesto-box">\n%s\n        </div>'
                                % "\n".join("          <p>%s</p>" % esc(l) for l in p["box"]))
